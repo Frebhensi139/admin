@@ -11,10 +11,19 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "kunci-rahasia-studio-2026")
 
 ADMIN_PASSWORD = os.environ.get("ADMIN_PASSWORD", "studio123")
-REDIS_URL = (os.environ.get("KV_REST_API_URL") or os.environ.get("UPSTASH_REDIS_REST_URL") or "").rstrip("/")
-REDIS_TOKEN = os.environ.get("KV_REST_API_TOKEN") or os.environ.get("UPSTASH_REDIS_REST_TOKEN") or ""
-BLOB_TOKEN = os.environ.get("BLOB_READ_WRITE_TOKEN") or ""
 EKSTENSI_FOTO = {"jpg", "jpeg", "png", "webp", "gif"}
+
+
+def ambil_env(*nama_atau_akhiran):
+    for key, val in os.environ.items():
+        if val and any(key == suf or key.endswith("_" + suf) for suf in nama_atau_akhiran):
+            return val.strip()
+    return ""
+
+
+REDIS_URL = ambil_env("KV_REST_API_URL", "UPSTASH_REDIS_REST_URL").rstrip("/")
+REDIS_TOKEN = ambil_env("KV_REST_API_TOKEN", "UPSTASH_REDIS_REST_TOKEN")
+BLOB_TOKEN = ambil_env("BLOB_READ_WRITE_TOKEN")
 
 DATA_AWAL = {
     "warna": {"primer": "#2c4a3e", "sekunder": "#71717a", "latar": "#f7f6f2", "teks": "#18181b"},
@@ -90,6 +99,7 @@ def cors_headers(resp):
     resp.headers["Access-Control-Allow-Headers"] = "Content-Type, ngrok-skip-browser-warning"
     resp.headers["Cache-Control"] = "no-store"
     return resp
+
 
 @app.route("/api/data", methods=["GET"])
 def api_data():
