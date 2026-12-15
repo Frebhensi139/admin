@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Admin — Studio Portofolio</title>
+  <style>
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { margin: 0; background: #f4f4f5; color: #18181b; padding-bottom: 84px; }
+    [hidden] { display: none !important; }
+    .topbar { background: #18181b; color: #fff; padding: 12px 20px; display: flex; justify-content: space-between; align-items: center; position: sticky; top: 0; z-index: 40; }
+    .topbar h1 { margin: 0; font-size: 1rem; }
+    .btn { border: 0; border-radius: 6px; padding: 10px 16px; font-weight: 600; font-size: 0.9rem; cursor: pointer; }
+    .btn-utama { background: #18181b; color: #fff; width: 100%; }
+    .btn-sekunder { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; width: 100%; margin-top: 8px; }
+    .btn-simpan { background: #2c4a3e; color: #fff; padding: 11px 24px; }
+    .btn-hapus { background: #fef2f2; color: #991b1b; padding: 6px 10px; font-size: 0.8rem; }
+    .btn-tambah { background: #f4f4f5; color: #18181b; border: 1px solid #d4d4d8; }
+
+    /* Layar Login */
+    .login-wrap { min-height: 100vh; display: grid; place-items: center; padding: 16px; }
+    .login-card { width: min(400px, 100%); background: #fff; padding: 28px; border-radius: 8px; border: 1px solid #e4e4e7; }
+    .login-card h2 { margin: 0 0 6px; font-size: 1.3rem; }
+    .login-card p { margin: 0 0 18px; color: #71717a; font-size: 0.9rem; }
+    .pesan { padding: 10px 12px; border-radius: 6px; margin-bottom: 14px; font-size: 0.86rem; }
+    .pesan.error { background: #fef2f2; color: #991b1b; }
+    .pesan.sukses { background: #f0fdf4; color: #166534; }
+
+    /* Layout Dashboard */
+    .workspace { width: min(1320px, 95%); margin: 20px auto; display: grid; grid-template-columns: 1fr; gap: 20px; align-items: start; }
+    @media (min-width: 1024px) {
+      .workspace { grid-template-columns: 1.05fr 0.95fr; }
+      .live-preview-panel { position: sticky; top: 66px; }
+    }
+    .live-preview-panel { background: #fff; border: 1px solid #e4e4e7; border-radius: 8px; overflow: hidden; }
+    .live-preview-bar { display: flex; justify-content: space-between; align-items: center; padding: 10px 14px; background: #fafafa; border-bottom: 1px solid #e4e4e7; }
+    .live-preview-stage { background: #e4e4e7; padding: 12px; display: flex; justify-content: center; }
+    #live-preview-frame { width: 100%; height: 440px; border: 1px solid #d4d4d8; border-radius: 6px; background: #fff; }
+    #live-preview-frame.mode-hp { width: 375px; max-width: 100%; }
+    @media (min-width: 1024px) { #live-preview-frame { height: calc(100vh - 165px); } }
+
+    .container { display: grid; gap: 16px; }
+    .panel { background: #fff; border-radius: 8px; padding: 20px; border: 1px solid #e4e4e7; }
+    .panel h3 { margin: 0 0 12px; font-size: 1.05rem; }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-weight: 600; font-size: 0.88rem; margin-bottom: 2px; }
+    .penjelasan { display: block; font-size: 0.78rem; color: #71717a; margin-bottom: 6px; }
+    .field input[type="text"], .field input[type="email"], .field input[type="password"], .field textarea {
+      width: 100%; padding: 10px 12px; border: 1px solid #d4d4d8; border-radius: 6px; font-size: 0.94rem;
+    }
+    .field textarea { min-height: 70px; resize: vertical; }
+    .grid-warna { display: grid; grid-template-columns: repeat(auto-fit, minmax(145px, 1fr)); gap: 10px; }
+    .kartu-warna { border: 1px solid #e4e4e7; padding: 10px; border-radius: 6px; background: #fafafa; }
+    .kartu-warna input[type="color"] { width: 100%; height: 36px; border: 0; background: none; cursor: pointer; }
+    .item-box { border: 1px solid #d4d4d8; border-radius: 6px; padding: 14px; margin-bottom: 12px; background: #fafafa; }
+    .item-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .upload-box { margin-top: 8px; padding: 10px; background: #fff; border: 1px dashed #a1a1aa; border-radius: 6px; display: flex; align-items: center; gap: 10px; }
+    .upload-label { background: #18181b; color: #fff; padding: 7px 12px; border-radius: 5px; font-size: 0.82rem; cursor: pointer; }
+    .preview-thumb { width: 112px; height: 70px; object-fit: cover; border-radius: 4px; border: 1px solid #d4d4d8; margin-top: 8px; display: block; }
+    .save-bar { position: fixed; bottom: 0; left: 0; right: 0; background: #fff; border-top: 1px solid #d4d4d8; padding: 12px 20px; display: flex; justify-content: center; align-items: center; gap: 12px; z-index: 50; }
+  </style>
+</head>
+<body>
+
+<!-- LAYAR LOGIN -->
+  <div id="layar-login" class="login-wrap">
+    <div class="login-card">
+      <h2>Dashboard Admin Studio</h2>
+      <p>Klik tombol Login lalu masukkan password yang diset pada file app.py.</p>
+      <div id="login-pesan" class="pesan" hidden></div>
+
+      <div id="menu-login-awal">
+        <button type="button" id="btn-buka-login" class="btn btn-utama">Login</button>
+      </div>
+
+      <form id="form-login" hidden>
+        <div class="field">
+          <label for="input-password">Password Admin</label>
+          <span class="penjelasan">Masukkan password yang diset pada file app.py (awal: studio123).</span>
+          <input id="input-password" type="password" required />
+        </div>
+        <button type="submit" class="btn btn-utama">Masuk ke Dashboard</button>
+        <button type="button" id="btn-batal-login" class="btn btn-sekunder">Kembali</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- LAYAR EDITOR DASHBOARD -->
+  <div id="layar-editor" hidden>
+    <header class="topbar">
+      <h1>Dashboard Admin Portofolio</h1>
+      <div style="display:flex;gap:8px;align-items:center;">
+        <a href="https://studiovelia.vercel.app/" target="_blank" rel="noopener noreferrer" style="color:#fff;text-decoration:none;font-size:0.84rem;border:1px solid #3f3f46;padding:6px 12px;border-radius:6px;">Lihat Web</a>
+        <button type="button" id="btn-logout" class="btn btn-hapus">Keluar</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <aside class="live-preview-panel">
+        <div class="live-preview-bar">
+          <strong>Pratinjau Live Web</strong>
+          <div>
+            <button type="button" id="btn-prev-hp" class="btn btn-tambah" style="padding:4px 10px;font-size:0.78rem;">HP</button>
+            <button type="button" id="btn-prev-desktop" class="btn btn-tambah" style="padding:4px 10px;font-size:0.78rem;">Lebar</button>
+          </div>
+        </div>
+        <div class="live-preview-stage">
+          <iframe id="live-preview-frame" class="mode-hp" title="Pratinjau Live"></iframe>
+        </div>
+      </aside>
+
+      <div class="container">
+        <section class="panel">
+          <h3>1. Warna Website</h3>
+          <div class="grid-warna">
+            <div class="kartu-warna"><div class="field" style="margin:0"><label for="w-primer">Primer</label><input type="color" id="w-primer" /></div></div>
+            <div class="kartu-warna"><div class="field" style="margin:0"><label for="w-sekunder">Sekunder</label><input type="color" id="w-sekunder" /></div></div>
+            <div class="kartu-warna"><div class="field" style="margin:0"><label for="w-latar">Background</label><input type="color" id="w-latar" /></div></div>
+            <div class="kartu-warna"><div class="field" style="margin:0"><label for="w-teks">Teks</label><input type="color" id="w-teks" /></div></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <h3>2. Identitas &amp; Hero</h3>
+          <div class="field"><label for="nama-studio">Nama Studio</label><span class="penjelasan">Tampil di pojok kiri atas navigasi.</span><input id="nama-studio" type="text" /></div>
+          <div class="field"><label for="hero-badge">Label Kecil Hero</label><span class="penjelasan">Tampil di atas judul utama.</span><input id="hero-badge" type="text" /></div>
+          <div class="field"><label for="hero-judul">Judul Hero</label><span class="penjelasan">Judul hero — tampil paling besar di bagian atas halaman.</span><input id="hero-judul" type="text" /></div>
+          <div class="field"><label for="hero-subjudul">Subjudul Hero</label><span class="penjelasan">Paragraf pengantar di bawah judul hero.</span><textarea id="hero-subjudul"></textarea></div>
+          <div class="field"><label for="hero-tombol">Teks Tombol Hero</label><span class="penjelasan">Teks tombol ajakan ke bagian kontak.</span><input id="hero-tombol" type="text" /></div>
+          <div class="field" style="margin:0"><label for="footer-teks">Teks Footer</label><span class="penjelasan">Catatan kaki di paling bawah halaman.</span><input id="footer-teks" type="text" /></div>
+        </section>
+
+        <section class="panel">
+          <h3>3. Daftar Jasa</h3>
+          <div class="field"><label for="jasa-judul">Judul Bagian Jasa</label><input id="jasa-judul" type="text" /></div>
+          <div class="field"><label for="jasa-subjudul">Subjudul Bagian Jasa</label><input id="jasa-subjudul" type="text" /></div>
+          <div id="wadah-jasa"></div>
+          <button type="button" id="btn-tambah-jasa" class="btn btn-tambah">+ Tambah Jasa Baru</button>
+        </section>
+
+        <section class="panel">
+          <h3>4. Galeri Hasil Karya</h3>
+          <div class="field"><label for="galeri-judul">Judul Bagian Galeri</label><input id="galeri-judul" type="text" /></div>
+          <div class="field"><label for="galeri-subjudul">Subjudul Bagian Galeri</label><input id="galeri-subjudul" type="text" /></div>
+          <div id="wadah-galeri"></div>
+          <button type="button" id="btn-tambah-galeri" class="btn btn-tambah">+ Tambah Karya Baru</button>
+        </section>
+
+        <section class="panel">
+          <h3>5. Bagian Kontak</h3>
+          <div class="field"><label for="kontak-judul">Judul Kontak</label><input id="kontak-judul" type="text" /></div>
+          <div class="field"><label for="kontak-subjudul">Subjudul Kontak</label><textarea id="kontak-subjudul"></textarea></div>
+          <div class="field"><label for="kontak-email">Email Studio</label><input id="kontak-email" type="email" /></div>
+          <div class="field"><label for="kontak-wa">Nomor WhatsApp</label><input id="kontak-wa" type="text" /></div>
+          <div class="field"><label for="kontak-alamat">Lokasi Studio</label><input id="kontak-alamat" type="text" /></div>
+          <div class="field" style="margin:0"><label for="kontak-tombol">Teks Tombol Kontak</label><input id="kontak-tombol" type="text" /></div>
+        </section>
+      </div>
+    </main>
+
+    <div class="save-bar">
+      <button type="button" id="btn-simpan" class="btn btn-simpan">Simpan Semua Perubahan</button>
+      <span id="status-simpan" style="font-size:0.88rem;font-weight:600;"></span>
+    </div>
+  </div>
+
+  <script>
+    // Ubah alamat API_BASE jika backend app.py dijalankan di server/port berbeda
+    const API_BASE = window.location.origin;
+    let dataKonten = {};
+
+const layarLogin = document.getElementById('layar-login');
+    const layarEditor = document.getElementById('layar-editor');
+    const menuAwal = document.getElementById('menu-login-awal');
+    const formLogin = document.getElementById('form-login');
+    const loginPesan = document.getElementById('login-pesan');
+
+    function tampilPesanLogin(teks) {
+      loginPesan.textContent = teks;
+      loginPesan.className = 'pesan error';
+      loginPesan.hidden = false;
+    }
+
+    document.getElementById('btn-buka-login').addEventListener('click', () => {
+      menuAwal.hidden = true;
+      formLogin.hidden = false;
+      loginPesan.hidden = true;
+      document.getElementById('input-password').focus();
+    });
+
+    document.getElementById('btn-batal-login').addEventListener('click', () => {
+      formLogin.hidden = true;
+      menuAwal.hidden = false;
+    });
+
+    formLogin.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const pw = document.getElementById('input-password').value;
+      const res = await fetch(`${API_BASE}/api/login`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ password: pw })
+      });
+      const hasil = await res.json();
+      if (hasil.sukses) {
+        muatEditor();
+      } else {
+        tampilPesanLogin(hasil.pesan || 'Password salah.');
+      }
+    });
+
+    document.getElementById('btn-logout').addEventListener('click', async () => {
+      await fetch(`${API_BASE}/api/logout`, { method: 'POST', credentials: 'include' });
+      layarEditor.hidden = true;
+      layarLogin.hidden = false;
+      formLogin.reset();
+      formLogin.hidden = true;
+      menuAwal.hidden = false;
+    });
+
+    async function muatEditor() {
+      const res = await fetch(`${API_BASE}/api/data`, { credentials: 'include' });
+      dataKonten = await res.json();
+      layarLogin.hidden = true;
+      layarEditor.hidden = false;
+      isiForm();
+    }
+
+    function isiForm() {
+      document.getElementById('w-primer').value = dataKonten.warna?.primer || '#2c4a3e';
+      document.getElementById('w-sekunder').value = dataKonten.warna?.sekunder || '#71717a';
+      document.getElementById('w-latar').value = dataKonten.warna?.latar || '#f7f6f2';
+      document.getElementById('w-teks').value = dataKonten.warna?.teks || '#18181b';
+
+      document.getElementById('nama-studio').value = dataKonten.umum?.nama_studio || '';
+      document.getElementById('footer-teks').value = dataKonten.umum?.footer_teks || '';
+      document.getElementById('hero-badge').value = dataKonten.hero?.badge || '';
+      document.getElementById('hero-judul').value = dataKonten.hero?.judul || '';
+      document.getElementById('hero-subjudul').value = dataKonten.hero?.subjudul || '';
+      document.getElementById('hero-tombol').value = dataKonten.hero?.tombol || '';
+      document.getElementById('jasa-judul').value = dataKonten.bagian_jasa?.judul || '';
+      document.getElementById('jasa-subjudul').value = dataKonten.bagian_jasa?.subjudul || '';
+      document.getElementById('galeri-judul').value = dataKonten.bagian_galeri?.judul || '';
+      document.getElementById('galeri-subjudul').value = dataKonten.bagian_galeri?.subjudul || '';
+      document.getElementById('kontak-judul').value = dataKonten.kontak?.judul || '';
+      document.getElementById('kontak-subjudul').value = dataKonten.kontak?.subjudul || '';
+      document.getElementById('kontak-email').value = dataKonten.kontak?.email || '';
+      document.getElementById('kontak-wa').value = dataKonten.kontak?.whatsapp || '';
+      document.getElementById('kontak-alamat').value = dataKonten.kontak?.alamat || '';
+      document.getElementById('kontak-tombol').value = dataKonten.kontak?.tombol || '';
+
+      renderJasa();
+      renderGaleri();
+      updatePreview();
+    }
+
+    function kumpulkanForm() {
+      dataKonten.warna = {
+        primer: document.getElementById('w-primer').value,
+        sekunder: document.getElementById('w-sekunder').value,
+        latar: document.getElementById('w-latar').value,
+        teks: document.getElementById('w-teks').value
+      };
+      dataKonten.umum = {
+        nama_studio: document.getElementById('nama-studio').value,
+        footer_teks: document.getElementById('footer-teks').value
+      };
+      dataKonten.hero = {
+        badge: document.getElementById('hero-badge').value,
+        judul: document.getElementById('hero-judul').value,
+        subjudul: document.getElementById('hero-subjudul').value,
+        tombol: document.getElementById('hero-tombol').value
+      };
+      dataKonten.bagian_jasa = {
+        judul: document.getElementById('jasa-judul').value,
+        subjudul: document.getElementById('jasa-subjudul').value
+      };
+      dataKonten.bagian_galeri = {
+        judul: document.getElementById('galeri-judul').value,
+        subjudul: document.getElementById('galeri-subjudul').value
+      };
+      dataKonten.kontak = {
+        judul: document.getElementById('kontak-judul').value,
+        subjudul: document.getElementById('kontak-subjudul').value,
+        email: document.getElementById('kontak-email').value,
+        whatsapp: document.getElementById('kontak-wa').value,
+        alamat: document.getElementById('kontak-alamat').value,
+        tombol: document.getElementById('kontak-tombol').value
+      };
+    }
+
+    function renderJasa() {
+      const wadah = document.getElementById('wadah-jasa');
+      wadah.innerHTML = '';
+      (dataKonten.jasa || []).forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <div class="item-header"><strong>Jasa #${i + 1}</strong><button type="button" class="btn btn-hapus" onclick="hapusJasa(${i})">Hapus</button></div>
+          <div class="field"><label>Nama Jasa</label><input type="text" value="${esc(item.nama)}" oninput="dataKonten.jasa[${i}].nama=this.value;updatePreview();" /></div>
+          <div class="field"><label>Harga</label><input type="text" value="${esc(item.harga)}" oninput="dataKonten.jasa[${i}].harga=this.value;updatePreview();" /></div>
+          <div class="field" style="margin:0"><label>Deskripsi</label><textarea oninput="dataKonten.jasa[${i}].deskripsi=this.value;updatePreview();">${esc(item.deskripsi)}</textarea></div>
+        `;
+        wadah.appendChild(div);
+      });
+    }
+
+    function renderGaleri() {
+      const wadah = document.getElementById('wadah-galeri');
+      wadah.innerHTML = '';
+      (dataKonten.galeri || []).forEach((item, i) => {
+        const div = document.createElement('div');
+        div.className = 'item-box';
+        div.innerHTML = `
+          <div class="item-header"><strong>Karya #${i + 1}</strong><button type="button" class="btn btn-hapus" onclick="hapusGaleri(${i})">Hapus</button></div>
+          <div class="field"><label>Judul Karya</label><input type="text" value="${esc(item.judul)}" oninput="dataKonten.galeri[${i}].judul=this.value;updatePreview();" /></div>
+          <div class="field"><label>Kategori</label><input type="text" value="${esc(item.kategori)}" oninput="dataKonten.galeri[${i}].kategori=this.value;updatePreview();" /></div>
+          <div class="field">
+            <label>URL Gambar atau Upload Foto</label>
+            <input id="url-${i}" type="text" value="${esc(item.gambar_url)}" oninput="dataKonten.galeri[${i}].gambar_url=this.value;document.getElementById('thumb-${i}').src=this.value;updatePreview();" />
+            <div class="upload-box">
+              <label class="upload-label" for="file-${i}">Upload Foto</label>
+              <input id="file-${i}" type="file" accept="image/*" style="display:none" onchange="uploadFoto(${i}, this)" />
+              <span id="up-stat-${i}" style="font-size:0.78rem;color:#71717a;">JPG, PNG, WebP</span>
+            </div>
+            <img id="thumb-${i}" class="preview-thumb" src="${esc(item.gambar_url)}" alt="Pratinjau" />
+          </div>
+          <div class="field" style="margin:0"><label>Deskripsi</label><textarea oninput="dataKonten.galeri[${i}].deskripsi=this.value;updatePreview();">${esc(item.deskripsi)}</textarea></div>
+        `;
+        wadah.appendChild(div);
+      });
+    }
+
+    async function uploadFoto(i, input) {
+      const file = input.files && input.files[0];
+      if (!file) return;
+      const stat = document.getElementById(`up-stat-${i}`);
+      stat.textContent = 'Mengunggah...';
+      const fd = new FormData();
+      fd.append('gambar', file);
+      const res = await fetch(`${API_BASE}/api/upload`, { method: 'POST', credentials: 'include', body: fd });
+      const hasil = await res.json();
+      if (hasil.sukses) {
+        dataKonten.galeri[i].gambar_url = hasil.url;
+        document.getElementById(`url-${i}`).value = hasil.url;
+        document.getElementById(`thumb-${i}`).src = hasil.url;
+        stat.textContent = 'Berhasil diunggah!';
+        updatePreview();
+      } else {
+        stat.textContent = hasil.pesan || 'Gagal unggah.';
+      }
+    }
+
+    function hapusJasa(i) { dataKonten.jasa.splice(i, 1); renderJasa(); updatePreview(); }
+    function hapusGaleri(i) { dataKonten.galeri.splice(i, 1); renderGaleri(); updatePreview(); }
+    document.getElementById('btn-tambah-jasa').addEventListener('click', () => { dataKonten.jasa.push({ nama: 'Jasa Baru', harga: 'Rp 1.000.000', deskripsi: '' }); renderJasa(); updatePreview(); });
+    document.getElementById('btn-tambah-galeri').addEventListener('click', () => { dataKonten.galeri.push({ judul: 'Karya Baru', kategori: 'UI Web', gambar_url: '', deskripsi: '' }); renderGaleri(); updatePreview(); });
+
+    function updatePreview() {
+      kumpulkanForm();
+      const d = dataKonten;
+      const jasa = (d.jasa || []).map((x, i) => `<div style="padding:14px 0;border-bottom:1px solid #d4d4d8;"><small style="color:${esc(d.warna.sekunder)}">0${i + 1}</small> <strong>${esc(x.nama)}</strong> — <span style="color:${esc(d.warna.primer)}">${esc(x.harga)}</span><p style="margin:4px 0 0;opacity:.75;font-size:13px">${esc(x.deskripsi)}</p></div>`).join('');
+      const gal = (d.galeri || []).map((g) => `<div style="margin-bottom:14px;"><img src="${esc(g.gambar_url)}" style="width:100%;height:140px;object-fit:cover;border-radius:4px;" /><div style="font-size:11px;text-transform:uppercase;color:${esc(d.warna.sekunder)}">${esc(g.kategori)}</div><strong>${esc(g.judul)}</strong><p style="margin:2px 0 0;opacity:.75;font-size:13px">${esc(g.deskripsi)}</p></div>`).join('');
+      document.getElementById('live-preview-frame').srcdoc = `<!DOCTYPE html><html><body style="margin:0;padding:20px;font-family:sans-serif;background:${esc(d.warna.latar)};color:${esc(d.warna.teks)}"><div style="border-bottom:1px solid #d4d4d8;padding-bottom:10px;margin-bottom:24px;"><strong>${esc(d.umum.nama_studio)}</strong></div><small style="color:${esc(d.warna.sekunder)};text-transform:uppercase">${esc(d.hero.badge)}</small><h1 style="margin:6px 0 10px;font-size:24px;">${esc(d.hero.judul)}</h1><p style="opacity:.8;font-size:14px;">${esc(d.hero.subjudul)}</p><span style="display:inline-block;background:${esc(d.warna.primer)};color:#fff;padding:8px 14px;border-radius:4px;font-size:13px;margin:8px 0 28px;">${esc(d.hero.tombol)}</span><h3>${esc(d.bagian_jasa.judul)}</h3>${jasa}<h3 style="margin-top:24px;">${esc(d.bagian_galeri.judul)}</h3>${gal}<h3 style="margin-top:24px;">${esc(d.kontak.judul)}</h3><p style="font-size:13px;">${esc(d.kontak.email)} | +${esc(d.kontak.whatsapp)} | ${esc(d.kontak.alamat)}</p><footer style="margin-top:24px;opacity:.6;font-size:12px;">${esc(d.umum.footer_teks)}</footer></body></html>`;
+    }
+
+    document.querySelectorAll('#layar-editor input, #layar-editor textarea').forEach((el) => el.addEventListener('input', updatePreview));
+    document.getElementById('btn-prev-hp').addEventListener('click', () => document.getElementById('live-preview-frame').classList.add('mode-hp'));
+    document.getElementById('btn-prev-desktop').addEventListener('click', () => document.getElementById('live-preview-frame').classList.remove('mode-hp'));
+
+    document.getElementById('btn-simpan').addEventListener('click', async () => {
+      kumpulkanForm();
+      const stat = document.getElementById('status-simpan');
+      stat.textContent = 'Menyimpan...';
+      const res = await fetch(`${API_BASE}/api/simpan`, {
+        method: 'POST',
+        credentials: 'include',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ data: dataKonten })
+      });
+      const hasil = await res.json();
+      stat.textContent = hasil.pesan;
+    });
+
+    function esc(s) { return String(s || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;'); }
+
+    fetch(`${API_BASE}/api/status`, { credentials: 'include' })
+      .then((r) => r.json())
+      .then((d) => { if (d.sudah_login) muatEditor(); })
+      .catch(() => {});
+  </script>
+</body>
+</html>

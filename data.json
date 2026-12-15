@@ -1,0 +1,52 @@
+{
+  "bagian_galeri": {
+    "judul": "Karya Pilihan",
+    "subjudul": "Dokumentasi proyek UI web dan desain gambar bersama klien."
+  },
+  "bagian_jasa": {
+    "judul": "Layanan",
+    "subjudul": "Setiap proyek dikerjakan bertahap mulai dari riset struktur hingga aset desain siap pakai."
+  },
+  "galeri": [],
+  "hero": {
+    "badge": "Studio UI Web & Desain Gambar",
+    "judul": "Antarmuka web dan visual merek yang dirancang dengan tenang dan presisi.",
+    "subjudul": "Kami membantu bisnis dan kreator menyusun tampilan website yang mudah dipahami pengunjung serta ilustrasi merek yang konsisten.",
+    "tombol": "Diskusi Proyek"
+  },
+  "jasa": [
+    {
+      "deskripsi": "Perancangan satu halaman website terstruktur untuk desktop dan ponsel.",
+      "harga": "Rp 2.500.000",
+      "nama": "Desain UI Landing Page"
+    },
+    {
+      "deskripsi": "Perancangan hingga enam halaman antarmuka web beserta sistem desain.",
+      "harga": "Mulai Rp 5.500.000",
+      "nama": "Desain UI Web Aplikasi"
+    },
+    {
+      "deskripsi": "Pembuatan ilustrasi editorial dan aset visual website yang selaras.",
+      "harga": "Rp 1.200.000",
+      "nama": "Desain Gambar & Ilustrasi Brand"
+    }
+  ],
+  "kontak": {
+    "judul": "Mulai Diskusi",
+    "subjudul": "Ceritakan kebutuhan website atau desain gambar Anda.",
+    "email": "halo@karsavisual.id",
+    "whatsapp": "6281234567890",
+    "alamat": "Semarang, Jawa Tengah",
+    "tombol": "Kirim Pesan WhatsApp"
+  },
+  "umum": {
+    "nama_studio": "Karsa Visual Studio",
+    "footer_teks": "© 2026 Karsa Visual Studio — UI Web & Desain Gambar."
+  },
+  "warna": {
+    "primer": "#2c4a3e",
+    "sekunder": "#71717a",
+    "latar": "#f7f6f2",
+    "teks": "#18181b"
+  }
+}
