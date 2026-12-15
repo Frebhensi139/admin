@@ -77,11 +77,19 @@ def simpan_data(data):
     redis_command(["SET", "studio_data", json.dumps(data, ensure_ascii=False)])
 
 
+@app.before_request
+def tangani_options():
+    if request.method == "OPTIONS":
+        return ("", 204)
+
+
 @app.after_request
-def no_cache(resp):
+def cors_headers(resp):
+    resp.headers["Access-Control-Allow-Origin"] = "https://studiovelia.vercel.app"
+    resp.headers["Access-Control-Allow-Methods"] = "GET, POST, OPTIONS"
+    resp.headers["Access-Control-Allow-Headers"] = "Content-Type, ngrok-skip-browser-warning"
     resp.headers["Cache-Control"] = "no-store"
     return resp
-
 
 @app.route("/api/data", methods=["GET"])
 def api_data():
