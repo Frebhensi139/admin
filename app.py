@@ -9,7 +9,7 @@ app = Flask(__name__)
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "kunci-rahasia-studio-2026")
 
 # Ubah password admin langsung di sini
-ADMIN_PASSWORD = "studio123"
+ADMIN_PASSWORD = "Velia Ranufatma"
 
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 FILE_DATA = os.path.join(BASE_DIR, "data.json")
