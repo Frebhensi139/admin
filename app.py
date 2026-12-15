@@ -18,7 +18,7 @@ EKSTENSI_FOTO = {"jpg", "jpeg", "png", "webp", "gif"}
 
 ALLOWED_ORIGINS = {
     "https://studiovelia.vercel.app",
-    "https://uranous-yoshiko-scrimpily.ngrok-free.dev",
+    "https://admin-studiovelia.vercel.app/",
     "http://127.0.0.1:5000",
     "http://localhost:5000",
     "http://localhost:8000",
